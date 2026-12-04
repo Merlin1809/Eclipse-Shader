@@ -69,7 +69,7 @@ uniform float frameTimeCounter;
 
 void main() {
     #if WATER_INTERACTION == 2
-    if (abs(frameTimeCounter - lastFrameTimeCount) > WATER_SIM_FRAMETIME && (!noSimOngoing || onWaterSurface)) {
+    if (lastFrameTimeCount >= WATER_SIM_FRAMETIME && (!noSimOngoing || onWaterSurface)) {
         // if (frameCounter == 0) return;
         ivec2 imgCoord = ivec2(gl_GlobalInvocationID.xy);
         float dist = length(imgCoord-0.5*resolution);
