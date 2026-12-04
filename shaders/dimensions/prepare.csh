@@ -61,7 +61,8 @@ vec2 getPlayerMovementOffset() {
 
 void main() {
     #if WATER_INTERACTION == 2
-    if (abs(frameTimeCounter - lastFrameTimeCount) > WATER_SIM_FRAMETIME) {
+    lastFrameTimeCount = min(lastFrameTimeCount + clamp(frameTime, 0.0, 0.1), WATER_SIM_FRAMETIME * 2.0);
+    if (lastFrameTimeCount >= WATER_SIM_FRAMETIME) {
         noSimOngoing = noSimOngoingCheck;
         noSimOngoingCheck = true;
 

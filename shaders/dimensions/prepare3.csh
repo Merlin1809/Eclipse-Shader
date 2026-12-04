@@ -16,8 +16,8 @@ uniform vec3 relativeEyePosition;
 
 void main() {
   #if WATER_INTERACTION == 2
-    if (abs(frameTimeCounter - lastFrameTimeCount) > WATER_SIM_FRAMETIME) {
-      lastFrameTimeCount = frameTimeCounter;
+    if (lastFrameTimeCount >= WATER_SIM_FRAMETIME) {
+      lastFrameTimeCount -= WATER_SIM_FRAMETIME;
       
       #if IRIS_VERSION >= 11004
       if(isRiding) {
