@@ -860,11 +860,11 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 					#endif
 
 					ivec2 normalSize = imageSize(waveSim2);
-					vec2 centeredUV = (worldPos.xz - previousCameraPositionWave2.xz) * NORMAL_SCALE;
+					vec2 centeredUV = (worldPos.xz - previousCameraPositionWave2.xz) * NORMAL_SCALE - water_move_compensation_counter_SSBO;
 					centeredUV += normalSize * 0.5;
 
 					if(centeredUV.x < normalSize.x && centeredUV.x > 0.0 && centeredUV.y < normalSize.y && centeredUV.y > 0.0 && abs(worldSpaceNormal.y) > 0.5 && !noSimOngoing) {
-						vec4 waves = imageLoad(waveSim2, ivec2(centeredUV));
+						vec4 waves = imageLoad(waveSim2, ivec2(floor(centeredUV)));
 				#else
 					#if WATER_SIM_DISTANCE == 1
 						const float NORMAL_SCALE = 0.04;
@@ -876,7 +876,7 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 						const float NORMAL_SCALE = 0.01;
 					#endif
 
-					vec2 waveUV = (worldPos.xz - previousCameraPositionWave2.xz) * NORMAL_SCALE;
+					vec2 waveUV = (worldPos.xz - previousCameraPositionWave2.xz) * NORMAL_SCALE - water_move_compensation_counter_SSBO / vec2(textureSize(waveSim2Sampler, 0));
 					if(length(waveUV) < 0.5 && abs(worldSpaceNormal.y) > 0.5 && !noSimOngoing) {
 						vec4 waves = texture(waveSim2Sampler, waveUV+0.5);
 				#endif
