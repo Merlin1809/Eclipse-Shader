@@ -2416,13 +2416,13 @@ vec3 specularReflections(
 				#endif
 				// darkening for metals.
 				vec3 DarkenedDiffuseLighting = isMetal ? diffuseLighting * (1.0-enviornmentReflection.a) * (1.0-lightmap) : diffuseLighting;
-
-				#if defined DEFERRED_SPECULAR && defined DENOISED_REFLECTIONS
-					vec3 DarkenedDiffuseLighting2 = isMetal ? vec3(0.0) : diffuseLighting;
-				#endif
 			#else
 				// darkening for metals.
 				vec3 DarkenedDiffuseLighting = isMetal ? diffuseLighting * (1.0-lightmap) : diffuseLighting;
+			#endif
+
+			#if defined DEFERRED_SPECULAR && defined DENOISED_REFLECTIONS
+				vec3 DarkenedDiffuseLighting2 = isMetal ? vec3(0.0) : diffuseLighting;
 			#endif
 
 			// composite all the different reflections together
