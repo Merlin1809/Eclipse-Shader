@@ -44,7 +44,9 @@ void main() {
     #endif
 
     #if defined BEACON_BEAM
-	    gl_FragData[0] = vec4(Albedo.rgb*Albedo.rgb * 0.1 * 5.0 * Emissive_Brightness, Albedo.a*color.a);
+        // The outer beam is used for flood fill. Draw the inner beam as opaque.
+        if (color.a < 254.5 / 255.0 || Albedo.a < 0.1) discard;
+        gl_FragData[0] = vec4(Albedo.rgb * Albedo.rgb * 0.5 * Emissive_Brightness, 1.0);
     #endif
 
     #if defined LIGHTNING_AND_DRAGON_DEATH_BEAMS
