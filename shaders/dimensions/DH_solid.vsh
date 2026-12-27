@@ -37,7 +37,6 @@ uniform mat4 gbufferModelViewInverse;
 uniform mat4 gbufferModelView;
 
 uniform mat4 dhProjection;
-uniform vec3 cameraPosition;
 
 #define diagonal3(m) vec3((m)[0].x, (m)[1].y, m[2].z)
 #define  projMAD(m, v) (diagonal3(m) * (v) + (m)[3].xyz)
@@ -61,10 +60,8 @@ void main() {
 
 	// gl_Position = toClipSpace3(position);
 	
+    // Preserve the fractional vertex positions supplied by DH block models.
     vPos = gl_Vertex;
-
-    vec3 cameraOffset = fract(cameraPosition);
-    vPos.xyz = floor(vPos.xyz + cameraOffset + 0.5) - cameraOffset;
 
     vec4 viewPos = gl_ModelViewMatrix * vPos;
 	localPos = gbufferModelViewInverse * viewPos;

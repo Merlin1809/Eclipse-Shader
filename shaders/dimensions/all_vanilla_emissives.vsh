@@ -48,7 +48,7 @@ void main() {
 		playerPos.y -= curvature*curvature * CURVATURE_AMOUNT;
 	#endif
 
-	#ifdef BEACON_BEAM
+	#if defined BEACON_BEAM && defined BEACON_FLOODFILL && defined LPV_ENABLED && !defined MC_OS_MAC_VK
 		gl_Position = vec4(playerPos, 1.0);
 	#else
 		position = mat3(gbufferModelView) * playerPos + gbufferModelView[3].xyz;
