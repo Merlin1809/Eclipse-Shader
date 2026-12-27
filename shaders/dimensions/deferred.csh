@@ -40,14 +40,19 @@ void main() {
 			vec2 ij = R2_samples((frameCounter%2000)*maxITexp+i);
 			vec2 tc = 0.5 + (ij-0.5) * 0.7;
 			vec3 sp = texture(colortex6, tc/16. * resScale+vec2(0.375*resScale.x+4.5*texelSize.x,.0)).rgb;
-			avgExp += log(sqrt(luma(sp)));
-			avgB += log(min(dot(sp,vec3(0.07,0.22,0.71)),8e-2));
+			float spLuma = luma(sp);
+			if (isnan(spLuma) || isinf(spLuma)) spLuma = 0.0;
+			avgExp += log(max(sqrt(max(spLuma, 0.0)), 1e-3));
+			float spBlue = dot(sp, vec3(0.07, 0.22, 0.71));
+			if (isnan(spBlue) || isinf(spBlue)) spBlue = 0.0;
+			avgB += log(clamp(spBlue, 1e-6, 8e-2));
 	}
 
 	avgExp = exp(avgExp/maxITexp);
 	avgB = exp(avgB/maxITexp);
 
-	float avgBrightness = clamp(mix(avgExp,avgBrightnessSSBO,0.95),0.00003051757,65000.0);
+	float prevAvgBrightness = (isnan(avgBrightnessSSBO) || isinf(avgBrightnessSSBO) || avgBrightnessSSBO <= 0.0) ? avgExp : avgBrightnessSSBO;
+	float avgBrightness = clamp(mix(avgExp,prevAvgBrightness,0.95),0.00003051757,65000.0);
 
 	float L = max(avgBrightness,1e-8);
 	// float keyVal = 1.03-2.0/(log(L*4000/150.*8./3.0+1.0)/log(10.0)+2.0);
@@ -57,7 +62,8 @@ void main() {
 	float targetExposure = (EXPOSURE_DARKENING * 0.35)/log(L+1.0 + EXPOSURE_BRIGHTENING * 0.05);
 	// float targetExposure = 0.18/log2(L*2.5+1.045)*0.62; // choc original
 
-	float avgL2 = clamp(mix(avgB,avgL2SSBO,0.985),0.00003051757,65000.0);
+	float prevAvgL2 = (isnan(avgL2SSBO) || isinf(avgL2SSBO) || avgL2SSBO <= 0.0) ? avgB : avgL2SSBO;
+	float avgL2 = clamp(mix(avgB,prevAvgL2,0.985),0.00003051757,65000.0);
 	float targetrodExposure = max(0.012/log2(avgL2+1.002)-0.1,0.0)*1.2;
 
 
