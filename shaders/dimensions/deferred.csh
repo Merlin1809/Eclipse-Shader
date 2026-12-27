@@ -59,7 +59,12 @@ void main() {
 	// float expFunc = 0.5+0.5*tanh(log(L));
 	
 	// float targetExposure = 1.0/log(L+1.05);
-	float targetExposure = (EXPOSURE_DARKENING * 0.35)/log(L+1.0 + EXPOSURE_BRIGHTENING * 0.05);
+	// Higher EXPOSURE_BRIGHTENING lowers the luminance floor so dark scenes brighten more,
+	// while keeping a strictly positive floor (0.05 at default 1.0) so pitch-black areas cannot blow out.
+	// Higher EXPOSURE_DARKENING scales L upward so bright scenes darken more without crushing dark areas.
+	float brighteningFloor = 0.05 * pow(3.0, 1.0 - EXPOSURE_BRIGHTENING);
+	float darkeningScale = pow(2.5, EXPOSURE_DARKENING - 1.0);
+	float targetExposure = 0.35 / log(L * darkeningScale + 1.0 + brighteningFloor);
 	// float targetExposure = 0.18/log2(L*2.5+1.045)*0.62; // choc original
 
 	float prevAvgL2 = (isnan(avgL2SSBO) || isinf(avgL2SSBO) || avgL2SSBO <= 0.0) ? avgB : avgL2SSBO;
